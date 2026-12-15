@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "@/components/SanityImage";
+import { openSiteChatWhenReady } from "@/lib/openSiteChat";
 const avatars = [
   "/avatars/giraffe.svg",
   "/avatars/elephant.svg",
@@ -30,9 +31,7 @@ export default function ChatWidget() {
   return (
     <button
       onClick={() => {
-        if (window.$zoho?.salesiq?.floatwindow?.visible) {
-          window.$zoho.salesiq.floatwindow.visible("show");
-        }
+        openSiteChatWhenReady();
       }}
       className="fixed bottom-6 right-6 z-50 flex items-center gap-3 hover:scale-105 transition"
     >

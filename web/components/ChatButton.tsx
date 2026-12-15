@@ -1,7 +1,7 @@
 "use client";
 // Batch 17: a "Chat with us" button that can sit anywhere on a page. It asks
 // the existing chat launcher (components/consent/ChatLauncher.tsx) to open
-// Zoho SalesIQ, which works with or without cookie consent. If the chat isn't
+// the website chat (n8n widget; Zoho SalesIQ until swapped out), which works with or without cookie consent. If the chat isn't
 // available on this page, it goes to the contact page instead.
 export const OPEN_CHAT_EVENT = "fts:open-chat";
 

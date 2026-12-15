@@ -1,8 +1,9 @@
 "use client";
 // Batch 13: Sanity "custom header scripts", sorted by what they do.
 //   necessary  - <link>/<meta> only (preconnects, verification): always on
-//   chat       - Zoho SalesIQ: loads after Accept, or when the visitor
-//                clicks "Chat with us" (a click is a clear request)
+//   chat       - website chat (Zoho SalesIQ, or the n8n chat widget): loads
+//                after Accept, or when the visitor clicks "Chat with us"
+//                (a click is a clear request)
 //   analytics  - everything else (Google tag etc.): only after Accept,
 //                with Google Consent Mode v2 (basic mode)
 // Devon keeps managing the scripts in Sanity exactly as before. Anything
@@ -48,7 +49,8 @@ export default function GlobalScriptWrapper() {
       const code = (s.code ?? "").trim();
       if (!code) continue;
       const item = { code, label: s.label };
-      if (/salesiq|zohopublic|zsiq/i.test(code)) chat.push(item);
+      // batch 36: the n8n chat widget (Jeffy Thomas) counts as chat too
+      if (/salesiq|zohopublic|zsiq|n8n|@n8n\/chat|createChat/i.test(code)) chat.push(item);
       else if (!/<script/i.test(code)) {
         if (!SKIP.some((re) => re.test(code))) necessary.push(item);
       } else tracking.push(item);

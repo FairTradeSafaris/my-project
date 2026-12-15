@@ -1,12 +1,11 @@
 "use client";
-// Zoho SalesIQ chat. Loads straight away after Accept (as before). For
+// Website chat (n8n chat widget, or Zoho SalesIQ until it is swapped out). Loads straight away after Accept (as before). For
 // everyone else a small "Chat with us" button loads it on click, so people
 // who decline cookies can still reach the team.
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import ScriptInjector, { type ScriptLike } from "@/components/ScriptInjector";
-
-type Zoho = { salesiq?: { floatwindow?: { visible?: (v: string) => void } } };
+import { openSiteChatWhenReady } from "@/lib/openSiteChat";
 
 export default function ChatLauncher({ scripts, autoLoad }: { scripts: ScriptLike[]; autoLoad: boolean }) {
   const [requested, setRequested] = useState(false);
@@ -27,22 +26,23 @@ export default function ChatLauncher({ scripts, autoLoad }: { scripts: ScriptLik
     return () => window.removeEventListener("fts:open-chat", onOpen);
   }, []);
 
-  // after a click, open the chat window once SalesIQ is ready
+  // after a click, open the chat window once the chat is ready
+  // (batch 36: n8n widget button, falling back to Zoho SalesIQ)
   useEffect(() => {
     if (!openCount) return;
-    let tries = 0;
-    const t = window.setInterval(() => {
-      const z = (window as unknown as { $zoho?: Zoho }).$zoho;
-      const show = z?.salesiq?.floatwindow?.visible;
-      if (typeof show === "function") {
-        show("show");
-        window.clearInterval(t);
-      } else if (++tries > 60) window.clearInterval(t);
-    }, 250);
-    return () => window.clearInterval(t);
+    return openSiteChatWhenReady();
   }, [openCount]);
 
-  if (/^\/(sign-in|sign-up|sso-callback)/.test(pathname)) return null;
+  const hideHere = /^\/(sign-in|sign-up|sso-callback)/.test(pathname);
+
+  // batch 36: the n8n widget stays on the page once loaded, so hide it on the
+  // sign-in pages (same pages where the chat is not offered)
+  useEffect(() => {
+    const el = document.getElementById("n8n-chat");
+    if (el) el.style.display = hideHere ? "none" : "";
+  }, [hideHere]);
+
+  if (hideHere) return null;
   if (load) return <ScriptInjector scripts={scripts} />;
 
   return (
